@@ -106,7 +106,10 @@ def apply_move(state: dict[str, Any], cell: int, marker: str) -> dict[str, Any]:
 
 
 def _load_state() -> dict[str, Any]:
-    from frontend.ui_web.plugin_host_api import cache_get
+    try:
+        from backend.plugin_api import cache_get
+    except ImportError:  # app older than backend.plugin_api
+        from frontend.ui_web.plugin_host_api import cache_get
 
     raw = cache_get(PLUGIN_ID, CACHE_KEY)
     if not isinstance(raw, dict) or not raw.get("board"):
@@ -115,14 +118,20 @@ def _load_state() -> dict[str, Any]:
 
 
 def _save_state(state: dict[str, Any]) -> None:
-    from frontend.ui_web.plugin_host_api import cache_set
+    try:
+        from backend.plugin_api import cache_set
+    except ImportError:  # app older than backend.plugin_api
+        from frontend.ui_web.plugin_host_api import cache_set
 
     cache_set(PLUGIN_ID, CACHE_KEY, dict(state))
 
 
 def _tool_json(payload: dict[str, Any], pretty: bool = False) -> str:
     try:
-        from backend.util.json_util import tool_json
+        try:
+            from backend.plugin_api import tool_json
+        except ImportError:  # app older than backend.plugin_api
+            from backend.util.json_util import tool_json
 
         return tool_json(payload, pretty=pretty)
     except Exception:
